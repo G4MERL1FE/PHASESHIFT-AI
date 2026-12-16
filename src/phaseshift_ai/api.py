@@ -9,11 +9,11 @@ from fastapi.responses import JSONResponse
 
 from . import __version__
 from .contracts import CapabilitySet, ExecutionInfo, HealthResponse, JobCreateResponse, JobRecord
-from .jobs import JobManager
+from .jobs import JobManager\nfrom .analysis import analyse_track
 
 API_PREFIX = "/api/v1"
 TOKEN = os.environ.get("PHASESHIFT_AI_TOKEN", "")
-jobs = JobManager()
+jobs = JobManager()\njobs.register("track_analysis", analyse_track)
 app = FastAPI(title="PHASESHIFT-AI", version=__version__, docs_url=None, redoc_url=None)
 
 
@@ -51,7 +51,7 @@ async def capabilities() -> dict[str, Any]:
         "api_version": "v1",
         "service_version": __version__,
         "status": "ready",
-        "capabilities": CapabilitySet().model_dump(),
+        "capabilities": CapabilitySet(track_analysis=True).model_dump(),
         "execution": ExecutionInfo().model_dump(),
     }
 
