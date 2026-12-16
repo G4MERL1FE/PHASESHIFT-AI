@@ -11,6 +11,9 @@ dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn[standard]>=0.34,<1",
   "pydantic>=2.10,<3",
+  "librosa>=0.10.2,<1",
+  "numpy>=1.26,<2",
+  "soundfile>=0.12,<1",
 ]
 
 [project.optional-dependencies]
