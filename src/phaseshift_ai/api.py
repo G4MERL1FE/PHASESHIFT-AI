@@ -4,16 +4,18 @@ import hmac
 import os
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from . import __version__
-from .contracts import CapabilitySet, ExecutionInfo, HealthResponse, JobCreateResponse, JobRecord
-from .jobs import JobManager\nfrom .analysis import analyse_track
+from .analysis import analyse_track as run_track_analysis
+from .contracts import CapabilitySet, ExecutionInfo, HealthResponse, JobCreateResponse
+from .jobs import JobManager
 
 API_PREFIX = "/api/v1"
 TOKEN = os.environ.get("PHASESHIFT_AI_TOKEN", "")
-jobs = JobManager()\njobs.register("track_analysis", analyse_track)
+jobs = JobManager()
+jobs.register("track_analysis", run_track_analysis)
 app = FastAPI(title="PHASESHIFT-AI", version=__version__, docs_url=None, redoc_url=None)
 
 
@@ -46,7 +48,6 @@ async def health(_: None = Depends(authenticate)):
 
 @app.get(f"{API_PREFIX}/capabilities", dependencies=[Depends(authenticate)])
 async def capabilities() -> dict[str, Any]:
-    # Report only functionality actually registered in this service build.
     return {
         "api_version": "v1",
         "service_version": __version__,
@@ -62,7 +63,7 @@ async def list_models() -> dict[str, Any]:
 
 
 @app.post(f"{API_PREFIX}/tracks/analyse", response_model=JobCreateResponse, dependencies=[Depends(authenticate)])
-async def analyse_track(payload: dict[str, Any]):
+async def analyse_track_endpoint(payload: dict[str, Any]):
     record = await jobs.submit("track_analysis", payload)
     return JobCreateResponse(job_id=record.job_id, status=record.status)
 
