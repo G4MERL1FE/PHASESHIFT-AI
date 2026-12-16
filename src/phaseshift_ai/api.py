@@ -85,7 +85,7 @@ async def build_set(payload: dict[str, Any]):
     return JobCreateResponse(job_id=record.job_id, status=record.status)
 
 
-@app.get(f"{API_PREFIX}/jobs/{job_id}", dependencies=[Depends(authenticate)])
+@app.get(f"{API_PREFIX}/jobs/{{job_id}}", dependencies=[Depends(authenticate)])
 async def get_job(job_id: str):
     record = jobs.get(job_id)
     if record is None:
@@ -93,7 +93,7 @@ async def get_job(job_id: str):
     return record.model_dump()
 
 
-@app.post(f"{API_PREFIX}/jobs/{job_id}/cancel", dependencies=[Depends(authenticate)])
+@app.post(f"{API_PREFIX}/jobs/{{job_id}}/cancel", dependencies=[Depends(authenticate)])
 async def cancel_job(job_id: str):
     if jobs.get(job_id) is None:
         raise HTTPException(status_code=404, detail="Job not found.")
@@ -101,6 +101,6 @@ async def cancel_job(job_id: str):
     return {"ok": True, "cancelled": cancelled}
 
 
-@app.get(f"{API_PREFIX}/tracks/{track_id}", dependencies=[Depends(authenticate)])
+@app.get(f"{API_PREFIX}/tracks/{{track_id}}", dependencies=[Depends(authenticate)])
 async def get_track_analysis(track_id: str):
     raise HTTPException(status_code=404, detail=f"No analysis stored for track {track_id}.")
